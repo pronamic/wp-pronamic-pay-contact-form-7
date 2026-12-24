@@ -6,6 +6,11 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+### Fixed
+
+- Show a validation error for invalid amounts in all field types with the `pronamic_pay_amount` name or option, such as `text`, `number`, `select`, `checkbox` and `radio`. Previously the form was sent without a payment, or with a total that was too low. Choices without an amount, such as "No donation", now need a pipe: `"No donation|0"`.
+- Ignore the amount of checkboxes hidden by the "Conditional Fields for Contact Form 7" plugin.
+
 ## [4.2.3] - 2026-11-02
 
 ### Fixed

@@ -13,6 +13,7 @@ namespace Pronamic\WordPress\Pay\Extensions\ContactForm7;
 use Pronamic\WordPress\Money\Money;
 use Pronamic\WordPress\Money\Parser;
 use WPCF7_FormTag;
+use WPCF7_Submission;
 use WPCF7_Validation;
 
 /**
@@ -33,6 +34,7 @@ final class AmountTag {
 
 		\add_filter( 'wpcf7_validate_' . self::TAG, [ $this, 'validate' ], 10, 2 );
 		\add_filter( 'wpcf7_validate_' . self::TAG . '*', [ $this, 'validate' ], 10, 2 );
+		\add_filter( 'wpcf7_validate', [ $this, 'validate_amounts' ] );
 		\add_filter( 'wpcf7_messages', [ $this, 'messages' ] );
 	}
 
@@ -127,6 +129,41 @@ final class AmountTag {
 
 		if ( null === $amount ) {
 			$result->invalidate( $tag, \wpcf7_get_message( 'invalid_pronamic_pay_amount' ) );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Validate the amounts of all fields that are used for the payment total.
+	 *
+	 * The `pronamic_pay_amount` name or option can be used on any field type, for example
+	 * `[text your-amount pronamic_pay_amount]`. The submission values are used, because these
+	 * are the values from which the payment total is calculated (e.g. the value after the pipe).
+	 *
+	 * @link https://github.com/rocklobster-in/contact-form-7/blob/v6.1.6/includes/submission.php#L552-L591
+	 * @param WPCF7_Validation $result Validation result.
+	 * @return WPCF7_Validation
+	 */
+	public function validate_amounts( $result ) {
+		$submission = WPCF7_Submission::get_instance();
+
+		if ( null === $submission ) {
+			return $result;
+		}
+
+		$submission_helper = new SubmissionHelper( $submission );
+
+		foreach ( $submission_helper->get_tags_with_basetype_or_name_or_option( self::TAG ) as $tag ) {
+			foreach ( $submission_helper->get_values_by_tag( $tag ) as $value ) {
+				if ( '' === \trim( $value ) ) {
+					continue;
+				}
+
+				if ( null === self::parse_value( $value ) ) {
+					$result->invalidate( $tag, \wpcf7_get_message( 'invalid_pronamic_pay_amount' ) );
+				}
+			}
 		}
 
 		return $result;

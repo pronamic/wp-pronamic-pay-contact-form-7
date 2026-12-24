@@ -144,7 +144,8 @@ final class SubmissionHelper {
 	public function get_values_by_tag( $tag ) {
 		$hidden_fields = $this->get_hidden_fields();
 
-		if ( \in_array( $tag->name, $hidden_fields, true ) ) {
+		// Fields with multiple values, such as checkboxes, are listed with `[]` after the name.
+		if ( \in_array( $tag->name, $hidden_fields, true ) || \in_array( $tag->name . '[]', $hidden_fields, true ) ) {
 			return [];
 		}
 
@@ -155,6 +156,10 @@ final class SubmissionHelper {
 		}
 
 		$data = \wpcf7_array_flatten( $data );
+
+		if ( 0 === \count( $data ) ) {
+			return [];
+		}
 
 		/**
 		 * Contact Form 7 concatenates the field option value with user input for free text fields. We
