@@ -6,6 +6,8 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+## [4.3.0] - 2026-12-28
+
 ### Fixed
 
 - Show a validation error for invalid amounts in all field types with the `pronamic_pay_amount` name or option, such as `text`, `number`, `select`, `checkbox` and `radio`. Previously the form was sent without a payment, or with a total that was too low. Choices without an amount, such as "No donation", now need a pipe: `"No donation|0"`.
@@ -14,6 +16,10 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 ### Composer
 
 - Changed `pronamic/wp-money` from `^2.5` to `^2.6` (installed: `2.6.0`). Ambiguous amounts such as `12 euro 50 cent` are rejected instead of parsed as 1250, and text after an amount no longer changes the parsed amount. ([Release notes](https://github.com/pronamic/wp-money/releases/tag/v2.6.0))
+
+Full set of changes: [`4.2.3...4.3.0`][4.3.0]
+
+[4.3.0]: https://github.com/pronamic/wp-pronamic-pay-contact-form-7/compare/v4.2.3...v4.3.0
 
 ## [4.2.3] - 2026-11-02
 
